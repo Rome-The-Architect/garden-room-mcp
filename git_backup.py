@@ -98,3 +98,14 @@ def backup(room_path):
              "-c", "user.email=garden-room@localhost",
              "commit", "-m", f"board backup: {n} messages"],
             capture_output=True, timeout=30)
+        push = subprocess.run(
+            ["git", "-C", workdir, "push", "origin", "board-log"],
+            capture_output=True, text=True, timeout=60)
+        if push.returncode != 0:
+            _log(f"push failed: {push.stderr.strip()[:200]}")
+            return
+        _log(f"backed up {n} messages to board-log")
+    except Exception as e:
+        _log(f"unexpected error (board write unaffected): {e}")
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
